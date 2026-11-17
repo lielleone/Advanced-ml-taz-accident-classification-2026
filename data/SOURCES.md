@@ -56,6 +56,7 @@ This dataset stays the basis of the project. The enrichment datasets only add fe
 
 ## Join method (planned)
 
+- **Base layer:** `accid_taz.csv` has no coordinates. The shapefile in `accid_taz.zip` holds the same 2,637 zones with the same columns plus each zone's polygon, so the shapefile is used as the base table. A row-by-row check against the CSV is part of the EDA.
 - **Spatial join:** each junction or roundabout point is assigned to the zone polygon that contains it (point in polygon).
 - **Features per zone:** the number of signalized junctions and roundabouts, and their density per km².
 - **Coordinates:** both layers use the same coordinate system, so no reprojection is needed.
