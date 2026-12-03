@@ -3,7 +3,7 @@
 
 Every tunable value lives here, once. Notebooks import it with
 `from config import *` (or `import config as cfg`), so a parameter changed
-here changes every result after a re-run. This is what the oral defense uses.
+here changes every result after a re-run.
 """
 from pathlib import Path
 
@@ -28,6 +28,7 @@ TRAFFIC_LIGHTS_CSV = EXTERNAL_DIR / "traffic_light_junction.csv"
 ROUNDABOUTS_CSV = EXTERNAL_DIR / "roundabout.csv"
 CRS = "EPSG:2039"                     # Israel TM Grid (zones, junctions, roundabouts)
 SNAP_TOLERANCE_M = 10                 # a point up to 10 m outside every zone goes to the nearest zone
+MIN_ZONE_AREA_M2 = 1_000               # smaller polygons are broken (zone 1228: 3 m², 8,509 residents); next smallest is ~104,000 m²
 
 # ---------------------------------------------------------------------------
 # Column groups (leakage control)
@@ -46,11 +47,13 @@ COMPOSITION_COLS = [
 ]
 
 # Zone structure -> structural (early-detection) model.
-STRUCTURAL_COLS = ["POP_2018", "USETYPE", "MAINUSE", "TAZAREA", "SHAPE_Length", "SHAPE_Area"]
+STRUCTURAL_COLS = ["POP_2018", "USETYPE", "MAINUSE", "AREA_M2", "PERIMETER_M",
+                   "IS_UNPOPULATED", "N_TRAFFIC_LIGHTS", "N_ROUNDABOUTS"]
 
-# Not used as features: ACC_INDEX = SUMACCIDEN / area (decision D12),
-# YEARMONTH is constant, CITYCODE is unreliable, USETYPECOD duplicates USETYPE (checked in EDA).
-DROP_COLS = ["ACC_INDEX", "YEARMONTH", "CITYCODE", "USETYPECOD"]
+# Dropped in cleaning: ACC_INDEX = SUMACCIDEN / area (built from an outcome: leakage), YEARMONTH is constant,
+# CITYCODE is unreliable, USETYPECOD duplicates USETYPE, and the three stored area columns are
+# replaced by AREA_M2 / PERIMETER_M computed from the polygon.
+DROP_COLS = ["ACC_INDEX", "YEARMONTH", "CITYCODE", "USETYPECOD", "TAZAREA", "SHAPE_Area", "SHAPE_Length"]
 
 # ---------------------------------------------------------------------------
 # Target: share of killed + severely injured among all injured, smoothed
@@ -74,5 +77,5 @@ N_INNER_SPLITS = 5                    # inner folds for hyper-parameter tuning
 PCA_VARIANCE = 0.80                   # keep components that explain >= 80% of the variance
 K_RANGE = range(2, 11)                # number of clusters tried (elbow + silhouette)
 
-# Classifier grids, balancing methods and DBSCAN settings are added in M4/M5.
+# Classifier grids, balancing methods and DBSCAN settings are added with the modelling notebooks.
 ####

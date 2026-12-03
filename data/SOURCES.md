@@ -54,12 +54,26 @@ This dataset stays the basis of the project. The enrichment datasets only add fe
 | Location fields | `X`, `Y` in Israel TM Grid, plus `CITY`, `CITYCODE` |
 | Retrieved | 2026-11-09, through the portal's datastore API |
 
-## Join method (planned)
+## Join method
 
-- **Base layer:** `accid_taz.csv` has no coordinates. The shapefile in `accid_taz.zip` holds the same 2,637 zones with the same columns plus each zone's polygon, so the shapefile is used as the base table. A row-by-row check against the CSV is part of the EDA.
-- **Spatial join:** each junction or roundabout point is assigned to the zone polygon that contains it (point in polygon).
-- **Features per zone:** the number of signalized junctions and roundabouts, and their density per km².
-- **Coordinates:** both layers use the same coordinate system, so no reprojection is needed.
+Implemented in `code/01_eda.ipynb`, sections 2–4.
+
+- **Base layer:** `accid_taz.csv` has no coordinates. The shapefile in `accid_taz.zip` holds the same 2,637 zones,
+  with the same 28 attribute fields (two names cut to 10 characters) plus each zone's polygon.
+  The two files share no key: `OID` in the CSV is -1 in every row. A value-by-value comparison showed that all
+  numeric fields are identical row by row, so both files list the same zones in the same order. The only
+  differences are 24 city names in which the CSV doubles the quotation mark of Hebrew abbreviations.
+  The shapefile is therefore the base table, and each zone receives `ZONE_ID` = its row position (0 to 2,636).
+- **Coordinates:** all three layers use Israel TM Grid (EPSG:2039), so no reprojection is needed.
+- **Spatial join:** each junction or roundabout point is assigned to the zone polygon that contains it
+  (point in polygon). A point that lies outside every polygon is assigned to the nearest zone if it is within
+  `SNAP_TOLERANCE_M` (10 m, set in `code/config.py`).
+- **Result:**
+  - All 3,241 signalized junctions fall inside a zone (1,216 zones have at least one).
+  - 8,641 of 8,642 roundabouts fall inside a zone. The remaining one (Akko) lies 4.4 m outside the nearest boundary and is assigned to that zone.
+  - No point is assigned to more than one zone.
+- **Features per zone:** `N_TRAFFIC_LIGHTS` and `N_ROUNDABOUTS` (counts; a zone with no point gets 0, a real value).
+  Densities per km² are derived from these counts during feature engineering.
 
 ## Leakage check
 
