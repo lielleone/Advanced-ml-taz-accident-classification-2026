@@ -1,0 +1,9 @@
+### CODE BY CLAUDE ###
+# Jupyter autosave copies
+.ipynb_checkpoints/
+# Python bytecode cache (created when notebooks import config.py)
+__pycache__/
+*.pyc
+# macOS folder metadata
+.DS_Store
+####
