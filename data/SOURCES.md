@@ -75,6 +75,25 @@ Implemented in `code/01_eda.ipynb`, sections 2–4.
 - **Features per zone:** `N_TRAFFIC_LIGHTS` and `N_ROUNDABOUTS` (counts; a zone with no point gets 0, a real value).
   Densities per km² are derived from these counts during feature engineering.
 
+## Known issue: swapped urban / interurban labels
+
+Both enrichment files have a `DOMAIN` field ("עירוני" = urban, "בין עירוני" = interurban). A cross-check
+against two other fields of the same files shows the published labels are swapped:
+
+| File | Published label | Points | Run by Netivei Israel | On a numbered road |
+|---|---|---|---|---|
+| traffic lights | urban | 727 | 93.0% | 88.9% |
+| traffic lights | interurban | 2,514 | 1.8% | 15.7% |
+| roundabouts | urban | 699 | 98.3% | 90.0% |
+| roundabouts | interurban | 7,943 | 0.0% | 3.3% |
+
+Netivei Israel runs the national (interurban) road network, so points labelled "urban" are in fact
+interurban. The traffic-light metadata defines the field as a numeric code (1 = urban), so a code mix-up
+at export is the likely cause. The raw files are left unchanged. The labels are read reversed in code,
+controlled by `DOMAIN_LABELS_REVERSED` in `code/config.py`; setting it to `False` uses the field as published.
+Note that the correction also re-labels the 46 traffic lights run by Netivei Israel that are published as
+interurban.
+
 ## Leakage check
 
 The enrichment features describe road infrastructure and contain no accident or injury counts, so they do not define the target. The relation may still run in the opposite direction: a traffic light may have been installed because of past accidents. Results will therefore be reported as associations, not causes.

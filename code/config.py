@@ -39,7 +39,10 @@ CITY_COL = "city"                     # grouping key for the split (CITYCODE is 
 # Define the target -> NEVER used as features.
 OUTCOME_COLS = ["DEAD", "SEVER_INJ", "SLIGH_INJ", "INJTOTAL"]
 
-# Accident composition counts -> full (diagnostic) model only. Whether they enter as counts or as rates is still open.
+# Accident composition counts. Raw counts never enter a model: they reproduce the zone size, which is linked
+# to the label through the smoothing. Injured-person columns (pedestrians, electric two-wheelers, age groups)
+# are parts of the injured total that defines the target, so they stay out of the models as well.
+# TOTDRIVERS equals VEHICLE in every row (one driver per vehicle involved).
 COMPOSITION_COLS = [
     "SUMACCIDEN", "PEDESTRINJ", "ELECTRIC_INJ",
     "INJ0_19", "INJ20_64", "INJ65_",
@@ -66,7 +69,8 @@ USE_GROUPS = {
     "USE_UNKNOWN":             ["לא ידוע"],
 }
 
-STRUCTURAL_COLS = [
+# Candidate structural features, as built in feature engineering (tested and screened in sections 9-12).
+CANDIDATE_STRUCTURAL_COLS = [
     "POP_2018", "USETYPE", "AREA_M2", "IS_UNPOPULATED",
     "N_TRAFFIC_LIGHTS", "N_ROUNDABOUTS",
     "POP_DENSITY", "LIGHTS_DENSITY", "ROUNDABOUTS_DENSITY", "COMPACTNESS",
@@ -74,6 +78,23 @@ STRUCTURAL_COLS = [
     "N_INTERURBAN_POINTS", "IS_INTERURBAN",
     *USE_GROUPS, "N_USES",
 ]
+
+# Near-duplicates (|Spearman| >= DUPLICATE_CORR), one of each pair dropped by meaning, not by the target:
+# CITY_N_ZONES (0.97 with CITY_POP: population measures city size directly; the zone count depends on zoning)
+# N_TRAFFIC_LIGHTS (0.95 with LIGHTS_DENSITY: density is size-neutral, and AREA_M2 is already a feature)
+# IS_INTERURBAN (0.99 with N_INTERURBAN_POINTS: the flag is "count > 0", the count carries more information)
+DUPLICATE_CORR = 0.95
+REDUNDANT_COLS = ["CITY_N_ZONES", "N_TRAFFIC_LIGHTS", "IS_INTERURBAN"]
+
+# Final structural (early-detection) model.
+STRUCTURAL_COLS = [c for c in CANDIDATE_STRUCTURAL_COLS if c not in REDUNDANT_COLS]
+
+# Full (diagnostic) model = structural features + accident composition as shares of the vehicles involved,
+# one feature per vehicle type, plus vehicles per accident. Built in section 13 of 01_eda.
+VEHICLE_TYPE_COLS = ["MOTORCYCLE", "TRUCK", "BICYCLE", "SCOOTERS", "PRIVATE"]
+VEHICLE_SHARE_COLS = [f"SHARE_{c}" for c in VEHICLE_TYPE_COLS]
+FULL_EXTRA_COLS = [*VEHICLE_SHARE_COLS, "VEHICLES_PER_ACCIDENT"]
+FULL_COLS = STRUCTURAL_COLS + FULL_EXTRA_COLS
 
 # The urban / interurban field (DOMAIN) in the traffic-light and roundabout files is published with
 # swapped labels: points labelled urban sit on numbered national roads run by Netivei Israel.

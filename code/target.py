@@ -19,38 +19,54 @@ class Prior:
     m: float    # prior strength, in "pseudo-injured" added to every zone
 
 
+def _check_counts(severe, injured):
+    severe = np.asarray(severe, dtype=float)
+    injured = np.asarray(injured, dtype=float)
+    if severe.shape != injured.shape or severe.size == 0:
+        raise ValueError("severe and injured must be non-empty arrays of the same length")
+    if np.isnan(severe).any() or np.isnan(injured).any():
+        raise ValueError("severe and injured must not contain missing values")
+    if (injured <= 0).any():
+        raise ValueError("every zone needs at least one injured")
+    if (severe < 0).any() or (severe > injured).any():
+        raise ValueError("severe must lie between 0 and injured")
+    return severe, injured
+
+
 def fit_prior(severe, injured):
     """Empirical Bayes (beta-binomial) prior by the method of moments.
 
-    The observed spread of zone shares around p0 is split into binomial noise, which shrinks with the
-    number of injured, and real between-zone variance tau2. Then m = p0 (1 - p0) / tau2 - 1.
+    With weights n_i (injured per zone), the weighted spread of zone shares around p0 is
+        observed = k p0 (1 - p0) / N  +  tau2 (N - k) / N
+    where k is the number of zones and N the total injured: binomial noise plus the real
+    between-zone variance tau2. Solving for tau2 gives the prior strength m = p0 (1 - p0) / tau2 - 1.
     """
-    severe = np.asarray(severe, dtype=float)
-    injured = np.asarray(injured, dtype=float)
-    if np.any(injured <= 0):
-        raise ValueError("fit_prior needs zones with at least one injured")
-    p0 = severe.sum() / injured.sum()
+    severe, injured = _check_counts(severe, injured)
+    k, total = len(injured), injured.sum()
+    p0 = severe.sum() / total
     share = severe / injured
     observed_var = np.average((share - p0) ** 2, weights=injured)
-    binomial_var = p0 * (1 - p0) * len(injured) / injured.sum()
-    tau2 = observed_var - binomial_var
-    if tau2 <= 0:   # no real between-zone variance: every zone collapses to p0
-        return Prior(p0=p0, m=np.inf)
+    binomial_var = p0 * (1 - p0) * k / total
+    tau2 = (observed_var - binomial_var) * total / (total - k)
+    if tau2 <= 0:
+        raise ValueError("no between-zone variance beyond binomial noise: the smoothed share would be "
+                         "the same for every zone, so a top-share label cannot be built")
     return Prior(p0=p0, m=p0 * (1 - p0) / tau2 - 1)
 
 
 def smoothed_share(severe, injured, prior):
     """Posterior mean share: (severe + m p0) / (injured + m)."""
-    severe = np.asarray(severe, dtype=float)
-    injured = np.asarray(injured, dtype=float)
-    if np.isinf(prior.m):
-        return np.full_like(severe, prior.p0)
+    severe, injured = _check_counts(severe, injured)
     return (severe + prior.m * prior.p0) / (injured + prior.m)
 
 
 def fit_threshold(smoothed, top_share):
-    """Value above which a zone is in the top `top_share` of smoothed shares."""
-    return float(np.quantile(smoothed, 1 - top_share))
+    """Smallest observed smoothed share that is still in the top `top_share` of zones.
+
+    The threshold is a value that exists in the data (no interpolation). Zones tied with it are all
+    labelled severe, so the realised share can be slightly above `top_share` when ties occur.
+    """
+    return float(np.quantile(np.asarray(smoothed, dtype=float), 1 - top_share, method="higher"))
 
 
 def severe_label(smoothed, threshold):
