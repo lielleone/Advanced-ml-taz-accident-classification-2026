@@ -69,7 +69,7 @@ USE_GROUPS = {
     "USE_UNKNOWN":             ["לא ידוע"],
 }
 
-# Candidate structural features, as built in feature engineering (tested and screened in sections 9-12).
+# Candidate structural features, as built in feature engineering (described and tested in sections 9-12 of 01_eda).
 CANDIDATE_STRUCTURAL_COLS = [
     "POP_2018", "USETYPE", "AREA_M2", "IS_UNPOPULATED",
     "N_TRAFFIC_LIGHTS", "N_ROUNDABOUTS",
@@ -81,7 +81,8 @@ CANDIDATE_STRUCTURAL_COLS = [
 
 # Near-duplicates (|Spearman| >= DUPLICATE_CORR), one of each pair dropped by meaning, not by the target:
 # CITY_N_ZONES (0.97 with CITY_POP: population measures city size directly; the zone count depends on zoning)
-# N_TRAFFIC_LIGHTS (0.95 with LIGHTS_DENSITY: density is size-neutral, and AREA_M2 is already a feature)
+# N_TRAFFIC_LIGHTS (0.948 with LIGHTS_DENSITY, just below the threshold; dropped by meaning: density is
+#   size-neutral, and AREA_M2 is already a feature)
 # IS_INTERURBAN (0.99 with N_INTERURBAN_POINTS: the flag is "count > 0", the count carries more information)
 DUPLICATE_CORR = 0.95
 REDUNDANT_COLS = ["CITY_N_ZONES", "N_TRAFFIC_LIGHTS", "IS_INTERURBAN"]
