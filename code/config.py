@@ -110,6 +110,9 @@ SENSITIVITY_MIN_ACCIDENTS = [3, 5, 10]  # hard cut-offs for the sensitivity anal
 ALPHA = 0.05                          # significance level after the multiple-comparison correction
 MIN_EXPECTED_COUNT = 5                # chi-square needs every expected cell >= 5; otherwise Fisher's exact test (2x2)
 TEST_BINS = 4                         # numeric features: a zero bin plus this many quantile bins of the positive values
+HIGH_CORR = 0.8                       # |Spearman| at or above this marks a pair of features as largely redundant
+TRIM_SHARE = 0.10                     # trimmed mean: drop this share of values from each end
+N_BIG_CITIES = 5                      # robustness check: repeat the association tests without the largest cities
 
 # ---------------------------------------------------------------------------
 # Train / test split
