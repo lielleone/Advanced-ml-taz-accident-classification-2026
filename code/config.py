@@ -48,12 +48,31 @@ COMPOSITION_COLS = [
 
 # Zone structure -> structural (early-detection) model.
 # PERIMETER_M is not a feature (Spearman 0.97 with AREA_M2); COMPACTNESS carries the shape information.
+# MAINUSE is free text ("use+use+..."); it enters through the USE_* group flags and N_USES (below).
+USE_GROUPS = {
+    # group column            : Hebrew stems matched inside each "+"-separated token of MAINUSE
+    "USE_RESIDENTIAL":         ["מגורים"],
+    "USE_PLANNED_RESIDENTIAL": ["מיועד למגורים", "מגורים עתידי", "שטח בבניה"],
+    "USE_INDUSTRY":            ["תעשי", "מלאכה"],
+    "USE_COMMERCE":            ["מסחר", "תעסוקה"],
+    "USE_OPEN_SPACE":          ["שטח פתוח", "שמורת טבע"],
+    "USE_LEISURE":             ["פנאי", "תיירות", "ספורט", "אצטדיון", "אתר מורשת"],
+    "USE_HEALTH":              ["בית חולים"],
+    "USE_EDUCATION":           ["מכללה", "אוניברסיטה", "אקדמ", "חינוך"],
+    "USE_PUBLIC":              ["מוסדי", "מוסדות", "ציבור", "ממשלה", "בית עלמין", "בית סוהר"],
+    "USE_SECURITY":            ["בסיס צבא", "בטחון"],
+    "USE_TRANSPORT":           ["נמל", "תעופה", "דרכים", "תחבורה", "תחנה מרכזית"],
+    "USE_INFRASTRUCTURE":      ["הנדס", "תשתיות", "כרייה", "מחצבה", "מיחזור", "תחנת כח"],
+    "USE_UNKNOWN":             ["לא ידוע"],
+}
+
 STRUCTURAL_COLS = [
-    "POP_2018", "USETYPE", "MAINUSE", "AREA_M2", "IS_UNPOPULATED",
+    "POP_2018", "USETYPE", "AREA_M2", "IS_UNPOPULATED",
     "N_TRAFFIC_LIGHTS", "N_ROUNDABOUTS",
     "POP_DENSITY", "LIGHTS_DENSITY", "ROUNDABOUTS_DENSITY", "COMPACTNESS",
     "CENTROID_X_KM", "CENTROID_Y_KM", "CITY_N_ZONES", "CITY_POP",
     "N_INTERURBAN_POINTS", "IS_INTERURBAN",
+    *USE_GROUPS, "N_USES",
 ]
 
 # The urban / interurban field (DOMAIN) in the traffic-light and roundabout files is published with
