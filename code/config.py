@@ -105,6 +105,13 @@ MIN_INJURED = 1                       # zones with INJTOTAL = 0 have no target (
 SENSITIVITY_MIN_ACCIDENTS = [3, 5, 10]  # hard cut-offs for the sensitivity analysis
 
 # ---------------------------------------------------------------------------
+# Association tests (descriptive, section 10 of 01_eda)
+# ---------------------------------------------------------------------------
+ALPHA = 0.05                          # significance level after the multiple-comparison correction
+MIN_EXPECTED_COUNT = 5                # chi-square needs every expected cell >= 5; otherwise Fisher's exact test (2x2)
+TEST_BINS = 4                         # numeric features: a zero bin plus this many quantile bins of the positive values
+
+# ---------------------------------------------------------------------------
 # Train / test split
 # ---------------------------------------------------------------------------
 SPLIT_MODE = "group"                  # "group" = by city (main), "random" = comparison only
