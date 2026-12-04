@@ -39,7 +39,7 @@ CITY_COL = "city"                     # grouping key for the split (CITYCODE is 
 # Define the target -> NEVER used as features.
 OUTCOME_COLS = ["DEAD", "SEVER_INJ", "SLIGH_INJ", "INJTOTAL"]
 
-# Accident composition counts -> full (diagnostic) model only, and only as rates.
+# Accident composition counts -> full (diagnostic) model only. Whether they enter as counts or as rates is still open.
 COMPOSITION_COLS = [
     "SUMACCIDEN", "PEDESTRINJ", "ELECTRIC_INJ",
     "INJ0_19", "INJ20_64", "INJ65_",
@@ -47,8 +47,29 @@ COMPOSITION_COLS = [
 ]
 
 # Zone structure -> structural (early-detection) model.
-STRUCTURAL_COLS = ["POP_2018", "USETYPE", "MAINUSE", "AREA_M2", "PERIMETER_M",
-                   "IS_UNPOPULATED", "N_TRAFFIC_LIGHTS", "N_ROUNDABOUTS"]
+# PERIMETER_M is not a feature (Spearman 0.97 with AREA_M2); COMPACTNESS carries the shape information.
+STRUCTURAL_COLS = [
+    "POP_2018", "USETYPE", "MAINUSE", "AREA_M2", "IS_UNPOPULATED",
+    "N_TRAFFIC_LIGHTS", "N_ROUNDABOUTS",
+    "POP_DENSITY", "LIGHTS_DENSITY", "ROUNDABOUTS_DENSITY", "COMPACTNESS",
+    "CENTROID_X_KM", "CENTROID_Y_KM", "CITY_N_ZONES", "CITY_POP",
+    "N_INTERURBAN_POINTS", "IS_INTERURBAN",
+]
+
+# The urban / interurban field (DOMAIN) in the traffic-light and roundabout files is published with
+# swapped labels: points labelled urban sit on numbered national roads run by Netivei Israel.
+# True = read the labels reversed. Set False to use the field as published.
+DOMAIN_LABELS_REVERSED = True
+
+# Never features: the zone ID, the split group, and flags derived from outcomes or used for filtering.
+# HAS_TARGET is computed from INJTOTAL; BAD_GEOMETRY marks a broken polygon; CITY_COL is the CV group.
+EXCLUDE_COLS = [ID_COL, CITY_COL, "HAS_TARGET", "BAD_GEOMETRY", "geometry"]
+
+# Strongly right-skewed counts and sizes: log(1 + x) before scaling (skew of AREA_M2: ~10 -> ~1.2).
+# No parameter is learned, so the transform is leakage-free.
+LOG_COLS = ["POP_2018", "AREA_M2", "N_TRAFFIC_LIGHTS", "N_ROUNDABOUTS",
+            "POP_DENSITY", "LIGHTS_DENSITY", "ROUNDABOUTS_DENSITY",
+            "CITY_N_ZONES", "CITY_POP", "N_INTERURBAN_POINTS"]
 
 # Dropped in cleaning: ACC_INDEX = SUMACCIDEN / area (built from an outcome: leakage), YEARMONTH is constant,
 # CITYCODE is unreliable, USETYPECOD duplicates USETYPE, and the three stored area columns are
