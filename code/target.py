@@ -33,6 +33,8 @@ def _check_counts(severe, injured):
     return severe, injured
 
 
+# Method suggested by the AI assistant (Claude): Empirical Bayes smoothing (beta-binomial,
+# method of moments). Not taught in the course; chosen to reduce noise in zones with few injured.
 def fit_prior(severe, injured):
     """Empirical Bayes (beta-binomial) prior by the method of moments.
 
