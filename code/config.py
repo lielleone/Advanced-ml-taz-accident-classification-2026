@@ -143,6 +143,15 @@ SPLIT_MODE = "group"                  # "group" = by city (main), "random" = com
 N_SPLITS = 5                          # outer cross-validation folds
 N_INNER_SPLITS = 5                    # inner folds for hyper-parameter tuning
 
+# Stratified split over cities. The labels are fitted on the training set inside each fold, so they do not
+# exist before the split. How the cities are assigned to folds:
+#   "provisional_labels" = labels computed once on all zones, used ONLY to assign cities to folds;
+#                          inside each fold the labels are rebuilt on the training set
+#   "city_size"          = stratify by city-size group (no target information at all)
+#   "none"               = split by city only, no stratification
+FOLD_STRATIFY = "provisional_labels"
+CITY_SIZE_BINS = [0, 1, 5, 20, float("inf")]   # zones per city: 1 / 2-5 / 6-20 / 21+ (used by "city_size")
+
 # ---------------------------------------------------------------------------
 # Clustering (unsupervised part)
 # ---------------------------------------------------------------------------

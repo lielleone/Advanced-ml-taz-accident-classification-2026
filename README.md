@@ -52,9 +52,11 @@ fitted on the training folds only ([`code/target.py`](code/target.py)).
 ```
 data/       raw datasets and their documentation (SOURCES.md)
 code/       notebooks and Python modules
-  config.py      every tunable parameter, in one place
-  target.py      smoothed target and severe-zone label
-  01_eda.ipynb   loading, spatial join, cleaning, exploratory analysis, feature engineering
+  config.py                 every tunable parameter, in one place
+  features.py               builds the zone table: spatial join, cleaning, feature engineering
+  target.py                 smoothed target and severe-zone label
+  01_eda.ipynb              loading, spatial join, cleaning, exploratory analysis, feature engineering
+  02_classification.ipynb   classification pipeline: folds, target, preprocessing, classifiers, evaluation
 figures/    plots saved by the notebooks
 outputs/    tables and reports saved by the notebooks
 ```
@@ -78,9 +80,14 @@ cd code
 jupyter lab
 ```
 
-Open `01_eda.ipynb`, select the *Python 3* kernel of the environment above, and run all cells.
+Open a notebook, select the *Python 3* kernel of the environment above, and run all cells.
+Each notebook builds the zone table itself through `features.py`, so it runs on its own:
+
+1. `01_eda.ipynb`: exploratory analysis and feature engineering
+2. `02_classification.ipynb`: classification pipeline
+
 All paths are relative to the repository, and every random step uses the seed in `code/config.py`,
-so the notebook reproduces the saved figures and tables exactly.
+so the notebooks reproduce the saved figures and tables exactly.
 
 To change a parameter (for example the target threshold, the snapping tolerance or the significance level),
 edit `code/config.py` and run the notebook again.
