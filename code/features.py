@@ -186,8 +186,9 @@ def add_use_groups(taz):
 
 
 def add_vehicle_shares(taz):
-    """Full (diagnostic) model only: share of each vehicle type among the vehicles involved, and vehicles
-    per accident. Defined only for zones with injured; NaN elsewhere."""
+    """Vehicle mix of the accidents, for the descriptive analysis only (not model features: it is known only
+    after the accidents). Share of each vehicle type among the vehicles involved, and vehicles per accident.
+    Defined only for zones with injured; NaN elsewhere."""
     taz = taz.copy()
     has_target = taz["HAS_TARGET"] == 1
     for vtype, share_col in zip(cfg.VEHICLE_TYPE_COLS, cfg.VEHICLE_SHARE_COLS):

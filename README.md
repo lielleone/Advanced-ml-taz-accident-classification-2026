@@ -36,10 +36,10 @@ fitted on the training folds only ([`code/target.py`](code/target.py)).
 
 ## Method
 
-- **Two models:**
-  - *Structural (early detection):* zone characteristics only, such as population, area, density, land use,
-    location, city size, traffic lights, roundabouts and interurban roads.
-  - *Full (diagnostic):* adds the mix of vehicle types involved in accidents.
+- **Features:** zone characteristics only, such as population, area, density, land use, location, city size,
+  traffic lights, roundabouts and interurban roads, so a zone can be scored before its accidents happen. The
+  mix of vehicle types involved in accidents is known only afterwards, so it appears in the exploratory
+  analysis and not in the model.
 - **Evaluation:** 5-fold cross-validation grouped by city, so a zone is never tested by a model that saw
   its city. A random split is reported for comparison only.
 - **Classification:** at least five classifiers (logistic regression, k-nearest neighbours, decision tree,

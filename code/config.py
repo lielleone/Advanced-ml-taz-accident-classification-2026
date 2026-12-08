@@ -87,15 +87,15 @@ CANDIDATE_STRUCTURAL_COLS = [
 DUPLICATE_CORR = 0.95
 REDUNDANT_COLS = ["CITY_N_ZONES", "N_TRAFFIC_LIGHTS", "IS_INTERURBAN"]
 
-# Final structural (early-detection) model.
+# Final model features: zone characteristics only, so a zone can be scored before its accidents happen.
 STRUCTURAL_COLS = [c for c in CANDIDATE_STRUCTURAL_COLS if c not in REDUNDANT_COLS]
 
-# Full (diagnostic) model = structural features + accident composition as shares of the vehicles involved,
-# one feature per vehicle type, plus vehicles per accident. Built in section 13 of 01_eda.
+# Vehicle mix of the accidents: share of each vehicle type among the vehicles involved, plus vehicles per
+# accident. Descriptive analysis only (section 13 of 01_eda), not a model feature: it is known only after
+# the accidents, so it cannot identify severe zones in advance.
 VEHICLE_TYPE_COLS = ["MOTORCYCLE", "TRUCK", "BICYCLE", "SCOOTERS", "PRIVATE"]
 VEHICLE_SHARE_COLS = [f"SHARE_{c}" for c in VEHICLE_TYPE_COLS]
-FULL_EXTRA_COLS = [*VEHICLE_SHARE_COLS, "VEHICLES_PER_ACCIDENT"]
-FULL_COLS = STRUCTURAL_COLS + FULL_EXTRA_COLS
+VEHICLE_MIX_COLS = [*VEHICLE_SHARE_COLS, "VEHICLES_PER_ACCIDENT"]
 
 # The urban / interurban field (DOMAIN) in the traffic-light and roundabout files is published with
 # swapped labels: points labelled urban sit on numbered national roads run by Netivei Israel.
