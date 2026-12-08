@@ -47,6 +47,38 @@ fitted on the training folds only ([`code/target.py`](code/target.py)).
   and metrics suited to imbalance (F1, PR-AUC, ROC-AUC).
 - **Clustering:** K-Means, hierarchical clustering and DBSCAN, compared on the same zones.
 
+### Classification pipeline
+
+Every step that learns from data is fitted on the training set of each fold only; the test set only receives
+what was learned.
+
+```mermaid
+flowchart TD
+    A["Zone table"] --> B["5-fold CV, stratified split by city"]
+    B --> F
+    subgraph F["Repeated in each of the 5 folds"]
+        direction LR
+        subgraph TR["Training set (80%)"]
+            direction TB
+            T1["Labels: smoothing, top 20%"] --> T2["Preprocessing: log, scaling"]
+            T2 --> T3["Imbalanced data: SMOTE, class_weight"]
+            T3 --> T4["5 classifiers + baseline, tuned on inner folds"]
+        end
+        subgraph TE["Test set (20%)"]
+            direction TB
+            E1["Labels: training parameters"] --> E2["Prediction"]
+            E2 --> E3["F1, PR-AUC, ROC-AUC, Precision@K"]
+        end
+        T1 -. parameters .-> E1
+        T4 -. trained model .-> E2
+    end
+    F --> R["Mean and spread over the 5 folds"]
+    classDef train fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef test fill:#FAECE7,stroke:#993C1D,color:#712B13
+    class T1,T2,T3,T4 train
+    class E1,E2,E3 test
+```
+
 ## Repository layout
 
 ```
