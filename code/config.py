@@ -153,10 +153,24 @@ FOLD_STRATIFY = "provisional_labels"
 CITY_SIZE_BINS = [0, 1, 5, 20, float("inf")]   # zones per city: 1 / 2-5 / 6-20 / 21+ (used by "city_size")
 
 # ---------------------------------------------------------------------------
+# Classifiers: first run with the library's default settings and no imbalance handling.
+# Tuning on the inner folds replaces these values later.
+# ---------------------------------------------------------------------------
+CLASSIFIER_PARAMS = {
+    "LogisticRegression":     {"max_iter": 1000},
+    "KNeighborsClassifier":   {},
+    "DecisionTreeClassifier": {"random_state": RANDOM_STATE},
+    "RandomForestClassifier": {"random_state": RANDOM_STATE},
+    "MLPClassifier":          {"max_iter": 1000, "random_state": RANDOM_STATE},
+}
+DUMMY_STRATEGY = "most_frequent"      # baseline: predicts "not severe" for every zone
+PRECISION_AT_K = [0.05, 0.10, 0.20]   # Precision@K: share of truly severe zones among the top K% flagged
+
+# ---------------------------------------------------------------------------
 # Clustering (unsupervised part)
 # ---------------------------------------------------------------------------
 PCA_VARIANCE = 0.80                   # keep components that explain >= 80% of the variance
 K_RANGE = range(2, 11)                # number of clusters tried (elbow + silhouette)
 
-# Classifier grids, balancing methods and DBSCAN settings are added with the modelling notebooks.
+# Classifier grids, balancing methods and DBSCAN settings are added in the next steps.
 ####
