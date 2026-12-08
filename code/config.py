@@ -166,6 +166,12 @@ CLASSIFIER_PARAMS = {
 DUMMY_STRATEGY = "most_frequent"      # baseline: predicts "not severe" for every zone
 PRECISION_AT_K = [0.05, 0.10, 0.20]   # Precision@K: share of truly severe zones among the top K% flagged
 
+# Imbalanced data: methods compared inside each fold (resampling runs on the training set only).
+# "weights" = class_weight="balanced", only for classifiers that accept it (not KNN, not MLP).
+IMBALANCE_METHODS = ["none", "weights", "over", "under", "SMOTE", "SMOTETomek"]
+SAMPLING_STRATEGY = "auto"            # "auto" = balance to 50/50; a float = minority / majority ratio after resampling
+SMOTE_K_NEIGHBORS = 5                 # minority neighbours used to create each synthetic zone
+
 # ---------------------------------------------------------------------------
 # Clustering (unsupervised part)
 # ---------------------------------------------------------------------------
