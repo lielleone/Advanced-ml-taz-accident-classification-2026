@@ -172,6 +172,21 @@ IMBALANCE_METHODS = ["none", "weights", "over", "under", "SMOTE", "SMOTETomek"]
 SAMPLING_STRATEGY = "auto"            # "auto" = balance to 50/50; a float = minority / majority ratio after resampling
 SMOTE_K_NEIGHBORS = 5                 # minority neighbours used to create each synthetic zone
 
+# Hyper-parameter tuning: GridSearchCV on inner folds by city, inside the training set of each outer fold.
+# The imbalance method is tuned together with the classifier's hyper-parameters.
+TUNING_SCORING = "average_precision"  # PR-AUC: threshold-free, so the threshold is chosen separately
+TUNING_METHODS = ["none", "weights", "under", "SMOTE"]
+PARAM_GRIDS = {
+    "LogisticRegression": {"C": [0.0003, 0.001, 0.003, 0.01, 0.1, 1, 10]},
+    "KNN":                {"n_neighbors": [15, 51, 101, 151, 251, 401], "weights": ["uniform", "distance"]},
+    "DecisionTree":       {"max_depth": [3, 5, 8, None], "min_samples_leaf": [1, 10, 30, 60, 100]},
+    "RandomForest":       {"max_depth": [3, 5, 10, None], "min_samples_leaf": [1, 5, 20], "max_features": ["sqrt", 0.5]},
+    "MLP":                {"hidden_layer_sizes": [(16,), (32,), (32, 16)], "alpha": [1e-4, 1e-2, 1.0, 10.0, 30.0],
+                           "early_stopping": [True], "n_iter_no_change": [7]},   # stop after 7 epochs without improvement
+}
+# Decision threshold: chosen on the inner-fold predictions of the training set, where F1 is highest
+# on the precision-recall curve; then applied unchanged to the test set.
+
 # ---------------------------------------------------------------------------
 # Clustering (unsupervised part)
 # ---------------------------------------------------------------------------

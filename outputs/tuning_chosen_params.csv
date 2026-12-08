@@ -1,0 +1,26 @@
+model,fold,method,setting,C,n_neighbors,weights,max_depth,min_samples_leaf,max_features,alpha,early_stopping,hidden_layer_sizes,n_iter_no_change
+LogisticRegression,0,none,none; C=0.003,0.003,,,,,,,,,
+KNN,0,none,none; n_neighbors=401; weights=uniform,,401.0,uniform,,,,,,,
+DecisionTree,0,weights,weights; max_depth=5; min_samples_leaf=30,,,,5.0,30.0,,,,,
+RandomForest,0,weights,weights; max_depth=None; max_features=sqrt; min_samples_leaf=5,,,,,5.0,sqrt,,,,
+MLP,0,SMOTE,"SMOTE; alpha=10.0; hidden_layer_sizes=(32,)",,,,,,,10.0,True,"(32,)",7.0
+LogisticRegression,1,SMOTE,SMOTE; C=0.01,0.01,,,,,,,,,
+KNN,1,none,none; n_neighbors=401; weights=distance,,401.0,distance,,,,,,,
+DecisionTree,1,none,none; max_depth=8; min_samples_leaf=60,,,,8.0,60.0,,,,,
+RandomForest,1,none,none; max_depth=10; max_features=0.5; min_samples_leaf=5,,,,10.0,5.0,0.5,,,,
+MLP,1,SMOTE,"SMOTE; alpha=1.0; hidden_layer_sizes=(32,)",,,,,,,1.0,True,"(32,)",7.0
+LogisticRegression,2,none,none; C=0.01,0.01,,,,,,,,,
+KNN,2,none,none; n_neighbors=401; weights=distance,,401.0,distance,,,,,,,
+DecisionTree,2,none,none; max_depth=5; min_samples_leaf=10,,,,5.0,10.0,,,,,
+RandomForest,2,none,none; max_depth=5; max_features=0.5; min_samples_leaf=5,,,,5.0,5.0,0.5,,,,
+MLP,2,under,"under; alpha=0.0001; hidden_layer_sizes=(32,)",,,,,,,0.0001,True,"(32,)",7.0
+LogisticRegression,3,SMOTE,SMOTE; C=0.003,0.003,,,,,,,,,
+KNN,3,under,under; n_neighbors=151; weights=distance,,151.0,distance,,,,,,,
+DecisionTree,3,weights,weights; max_depth=None; min_samples_leaf=30,,,,,30.0,,,,,
+RandomForest,3,under,under; max_depth=5; max_features=0.5; min_samples_leaf=5,,,,5.0,5.0,0.5,,,,
+MLP,3,SMOTE,"SMOTE; alpha=30.0; hidden_layer_sizes=(16,)",,,,,,,30.0,True,"(16,)",7.0
+LogisticRegression,4,weights,weights; C=0.01,0.01,,,,,,,,,
+KNN,4,none,none; n_neighbors=401; weights=distance,,401.0,distance,,,,,,,
+DecisionTree,4,weights,weights; max_depth=8; min_samples_leaf=10,,,,8.0,10.0,,,,,
+RandomForest,4,none,none; max_depth=5; max_features=0.5; min_samples_leaf=1,,,,5.0,1.0,0.5,,,,
+MLP,4,SMOTE,"SMOTE; alpha=1.0; hidden_layer_sizes=(32, 16)",,,,,,,1.0,True,"(32, 16)",7.0
