@@ -49,7 +49,7 @@ COMPOSITION_COLS = [
     "TOTDRIVERS", "MOTORCYCLE", "TRUCK", "BICYCLE", "SCOOTERS", "PRIVATE", "VEHICLE",
 ]
 
-# Zone structure -> structural (early-detection) model.
+# Zone structure -> the model features (characteristics of the zone itself, known before any accident).
 # PERIMETER_M is not a feature (Spearman 0.97 with AREA_M2); COMPACTNESS carries the shape information.
 # MAINUSE is free text ("use+use+..."); it enters through the USE_* group flags and N_USES (below).
 USE_GROUPS = {
